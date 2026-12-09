@@ -215,7 +215,135 @@ Six features and twenty requirement IDs. F5 and its requirements R14 and R15 wer
 | F5 Management Reports (removed in Milestone 2) | R14, R15 (both deleted) |
 | F6 Maintenance Deadline Monitoring and Escalation | R16, R17, R18, R19, R20 |
 
-<!-- DEEMA-BLOCK: replace this whole line with the file part-deema.md (sections 4.1 to 4.3) -->
+### 4.1 F1: Resident Reporting
+
+#### 4.1.1 Description and Priority
+
+**Priority: High.** Residents log in and report problems in a few steps, see whether the same problem is already reported, use their own language, and trust that their personal data is protected. This feature stops requests from being lost or sent several times (BG1).
+
+#### 4.1.2 Stimulus/Response Sequences
+
+| **Stimulus** | **Response** |
+|---|---|
+| Resident opens the activation link | The System asks for a password and opens the portal |
+| Resident chooses a location and problem type | The system shows a warning when there is a dangerous problem and shows all the open requests related to it. |
+| Resident chooses "I am also affected" | The system adds the student to an existing problem report and shows how many students reported it. |
+| Resident submits the form | The system saves the request, gives it a number, and sends a message to confirm it. |
+| Resident changes the language | Every screen and later email appear in that language |
+
+#### 4.1.3 Functional Requirements
+
+**R01 — Resident login** · Type: **FR** · Priority: **High**
+
+- **Statement:** Students must log in using their email and password. The housing office must create their accounts and send them a link by email. The link must work for 48 hours and let students create their passwords.
+- **Source:** Case, Left Open "How residents log in"; Known Constraint "The system will store personal data about residents". The case leaves the login method open, so the team chose email and password (A07). Students come from different universities, so they cannot all use one university login.
+- **Verification:** *Given* the housing office has created a student account, *when* the student opens the link within 48 hours and creates a password, *then* they can log in and see only their own requests.
+- **Prototype:** PT01.
+
+**R02 — Submit a request** · Type: **FR** · Priority: **High**
+
+- **Statement:** Students must be able to report a problem by choosing the location (their room or a shared area) and the problem type (BR-01), writing a description, and adding pictures if they want (limits in the glossary, Appendix A). They must also answer whether someone can enter their room (BR-03). The system must give each report a unique number, show it on the screen within 5 seconds and send a confirmation by email (3.4). For a dangerous problem, it must show the warning defined in BR-01.
+- **Source:** Case, Problem bullets 1 and 2 (requests get lost or are not answered); In Scope "Reporting a problem"; Left Open "Request volumes and categories"; BG1.
+- **Verification:** *Given* a student is logged in, *when* they send a complete report, *then* the system shows a unique number on the screen within 5 seconds, sends a confirmation by email and marks the request as *Submitted*.
+- **Prototype:** PT02.
+
+**R03 — Duplicate check** · Type: **FR** · Priority: **High**
+
+- **Statement**: To avoid duplicate requests, the system must show existing open requests that match the same location and problem type (BR-04). Users must be able to select “I am also affected” instead of submitting another request for the same issue. Each request must display the total number of affected users.
+- **Source**: Case, Problem bullet 1 (“reported several times”); First Question 4 (ten residents reporting the same broken washing machine); BG1.
+- **Verification**: *Given* an open request for *Haus B – Laundry room 1 / washing machine not working*, *when* another resident selects “I am also affected”, *then* the number of affected users increases by one without creating a duplicate request.
+- **Prototype**: PT03.
+
+**R04 — English and German** · Type: **NFR** (usability) · Priority: **High**
+
+- **Statement:** Everything must be available in both English and German, and the resident must be able to switch language from any screen. In the next login, everything must be displayed in the chosen language automatically.
+- **Source:** Case, Context ("many of them international"); Left Open "Supported languages"; BG3.
+- **Verification:** *Given* that a resident selected German, all text on the screen opened or email received must be in German. Same applied if English was selected.
+- **Prototype:** PT04.
+
+**R05 — Protection of personal data** · Type: **C** (legal) · Priority: **High**
+
+- Statement: The residents' personal data, including their name, email, room number and request content, must be protected by following the data visibility rules defined in BR-06 and the data retention rule defined in BR-07.
+- **Source**: Case, Known Constraint “The system will store personal data about residents”; stakeholders Ms. Vogel and Mr. Mensah (privacy).
+- **Verification**: *Given* a caretaker who is not assigned to a request, *when* they open their worklist, *then* that request is not shown to them and the resident's name and email are hidden. *Given* the assigned caretaker, *then* the resident's name, room number and email are visible. *Given* a resident whose tenancy ended more than the BR-07 period ago, *then* their name and email are no longer stored.
+- **Prototype**: PT05.
+
+### 4.2 F2: Prioritize and Assign
+
+#### 4.2.1 Description and Priority
+
+**Priority: High.** Each maintenance request is given an urgency level and assigned to exactly one owner. Urgent requests are brought to a caretaker’s attention immediately so they can be handled sooner. This feature mainly supports BG2 by ensuring urgent problems get resolved faster as request priorities have been clarified.
+
+#### 4.2.2 Stimulus/Response Sequences
+
+| **Stimulus** | **Response** |
+|---|---|
+| A new request is submitted | The system suggests an urgency level based on BR-01. |
+| Head caretaker changes the urgency level | The system asks for a reason and records it with the user’s name. |
+| Head caretaker selects a caretaker or contractor | The request status changes to *Assigned*. When a contractor is chosen, the work order is sent by email |
+| A request is marked as urgent | The system notifies the on-duty or on-call caretaker. If the request is still unassigned after the Urgent first response time in BR-02, it is escalated. |
+
+#### 4.2.3 Functional Requirements
+
+**R06 — Urgency proposal and confirmation** · Type: **FR** · Priority: **High**
+
+- **Statement:** Once a request is submitted, the system must suggest an urgency level (Urgent, Normal or Low) based on the problem type and the table in BR-01. The head caretaker must be able to confirm or change the suggested level. Any change must be recorded along with a written reason and the name of the user who made it.
+- **Source:** Case, First Question 1 (what makes a request urgent and who decides); Left Open "How urgency is decided"; BG2; A04.
+- **Verification:** *Given a new request of type Active water leak, when the request is submitted, then the system suggests Urgent as its urgency level. When the head caretaker attempts to change the level to Normal without providing a reason, then the system rejects the change.*
+- **Prototype:** PT06.
+
+[modified] R07 — **Assignment to caretaker or contractor** · Type: **FR** · Priority: **High**
+
+- **Statement:** The head caretaker must be able to assign each request to exactly one caretaker or contractor. If a contractor is selected, the system must send them the work order by email (3.4). The head caretaker must also be able to reassign requests, with each reassignment recorded in the request history. When a request is reassigned, the secure link of the previous contractor stops working.
+- **Source:** Case, In Scope "Assigning and scheduling work"; "External contractors are involved in some jobs. How they receive and report work is not yet clear"; Left Open "How caretakers and contractors work today"; BG1.
+- **Verification:** *Given a maintenance request, when the head caretaker assigns it to a plumbing contractor, then its status changes to Assigned. The contractor receives an email containing the work order and a link through which they can confirm the job. Given a request assigned to a caretaker, when the head caretaker reassigns it to another caretaker, then the new caretaker is its only assigned owner and the reassignment is recorded in the request history. When a user who is not the head caretaker tries to reassign the request, then the system rejects the action. Given a request assigned to contractor A, when the head caretaker reassigns it to contractor B, then the link of contractor A no longer gives access and contractor B receives a new work order.*
+- **Prototype:** PT07.
+
+**R08 — Urgent alert and escalation** · Type: **FR** · Priority: **High**
+
+- **Statement:** As soon as a request is marked as Urgent, the system must notify the caretaker on duty. Outside working hours, the notification must be sent to the on-call caretaker chosen by the head caretaker (BR-02). If no one is assigned to the request within the first response time for Urgent requests in BR-02, the system must notify the head caretaker.
+- **Source:** Case, First Question 2 (outside the caretakers' working hours); BG2; Problem bullet 3 (no overview of priorities).
+- **Verification:** *Given an Urgent request submitted at 22:00, when the request is submitted, then the on-call caretaker is notified immediately. When the BR-02 first response time for Urgent requests passes and the request is still unassigned, then the head caretaker is also notified.*
+- **Prototype:** PT08.
+
+### 4.3 F3: Schedule and Perform Work
+
+#### 4.3.1 Description and Priority
+
+**Priority: High.** Visits are planned with respect for residents' rooms, and caretakers work from a prioritized list that replaces the printed morning list, including where there is no signal. Serves BG1 and BG2.
+
+#### 4.3.2 Stimulus/Response Sequences
+
+| **Stimulus** | **Response** |
+|---|---|
+| The caretaker suggests a time window for the visit | If BR-03 requires the resident's confirmation, the system asks them to confirm the proposed time. In the other cases (shared area, entry allowed, emergency exception), the request becomes Scheduled and the resident is notified. |
+| The resident confirms the proposed time window | The request status changes to *Scheduled*. |
+| The caretaker opens the worklist | The system displays open requests in order of priority. |
+| The caretaker changes the status to *In Progress* or *Resolved* and adds a note | The system saves the new status and note, then notifies the resident (R12). |
+| The caretaker loses internet connection in a basement | The worklist remains available, and any changes made are synchronized once the connection returns. |
+
+#### 4.3.3 Functional Requirements
+
+[modified] R09 — **Schedule a visit under the room-entry rule** · Type: **FR** · Priority: **High**
+
+- **Statement:** The assigned caretaker or head caretaker must be able to schedule a maintenance visit by selecting a date and time window. The system must follow the first matching row of BR-03 for every visit: it asks the resident to confirm the time, or it notifies them in advance, or it needs no confirmation in a shared area and in the emergency exception. The request must become Scheduled once the resident confirms the time. When BR-03 does not require a confirmation, it must become Scheduled as soon as the caretaker schedules the visit. Every room entry must also be recorded in the system.
+- **Source:** Case, In Scope "Assigning and scheduling work"; First Question 3 (may a caretaker enter a room when the resident is not there); Left Open "Rules for entering residents' rooms"; Known Constraint "personal data".
+- **Verification:** *Given a request where row 4 of BR-03 applies, when the caretaker suggests a visit time, then the request remains Assigned until the resident confirms. After confirmation, its status changes to Scheduled. Given a request where row 2 of BR-03 applies, when the caretaker schedules a visit, then the status changes to Scheduled and the resident receives a notification in advance, as BR-03 requires. Given a request where row 1 of BR-03 applies (shared area), when the caretaker schedules a visit, then the status changes to Scheduled without a confirmation. Given a request where row 3 of BR-03 applies, when the head caretaker authorises entry and schedules the visit, then the request becomes Scheduled and the resident is notified after the entry. When the caretaker records the room entry, then the system stores the date, time and caretaker's name.*
+- **Prototype:** PT09.
+
+**R10 — Prioritized worklist and status update** · Type: **FR** · Priority: **High**
+
+- **Statement:** Each caretaker must have a worklist showing their assigned open requests. Requests must be sorted by urgency, then by the number of affected residents (highest first), and then by how long they have been waiting (oldest first). From the worklist, caretakers must be able to set a request to *In Progress* or *Resolved* and add a note.
+- **Source:** Case, Problem bullet 3 ("printed list each morning ... no overview of priorities"); BG2.
+- **Verification:** *Given a caretaker with three open requests (Normal, Urgent, and Normal with 5 affected residents), when they open the worklist, then the requests appear in this order: Urgent, Normal with 5 affected residents, Normal.*
+- **Prototype:** PT10.
+
+**R11 — Offline use for caretakers** · Type: **NFR** (reliability) · Priority: **High**
+
+- **Statement:** The caretaker's worklist must be accessible even if there is no internet connection. Caretakers must still be able to view their assigned requests, update statuses and add notes while offline. Once the connection is restored, all changes must automatically sync within 60 seconds. If another user has made a newer change to the same request, the system must notify the caretaker of the change instead of just replacing the newer update.
+- **Source:** Case, Known Constraint "Caretakers work inside the buildings, including basements and plant rooms".
+- **Verification:** *Given a caretaker whose device has no internet connection, when they change a request's status to In Progress and reconnect later, then the change must appear for all users within 60 seconds. Given another user changed the same request while the caretaker was offline, when the connection returns, then the system must notify the caretaker of the newer change and must not replace it.*
+- **Prototype:** PT11.
 
 <!-- KEEP-LINE: Renad deletes this line at the very end -->
 
