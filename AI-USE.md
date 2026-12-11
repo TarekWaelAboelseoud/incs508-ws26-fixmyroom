@@ -24,6 +24,7 @@ date, tool, team member, purpose, output, and how the output was checked and cha
 | 15 | 2026-12-10 | Youssef Elkess | Check of the Milestone 2 task split | No |
 | 16 | 2026-12-11 | Youssef Elkess | M2 prototype: PT07 reassign, PT19 delay reason, PT20 dashboard, R12 offline time | No |
 | 17 | 2026-12-11 | Youssef Elkess | Test of the prototype against SRS v2.0 | No: read only, no wording |
+| 18 | 2026-12-04 to 2026-12-11 | Renad Osama | M2 SRS: edits for the new feature, the removed feature, the team leader's review comments, and the Markdown split | No: findings only |
 
 ## 1. SRS review against the brief, case and template
 
@@ -380,3 +381,22 @@ date, tool, team member, purpose, output, and how the output was checked and cha
     window stayed empty. Reported to Tarek.
 - **Verification and changes:** All 15 checks pass on the merged Itr2. Youssef checked the BR-02
   examples by hand.
+
+## 18. M2 SRS: changes, review fixes and Markdown conversion
+
+- **Date:** 2026-12-04 to 2026-12-11
+- **Member:** Renad Osama
+- **Purpose:** Turn the Milestone 1 SRS into the Milestone 2 SRS (version 2.0).
+- **Output:**
+  - Word versions of the SRS (v1 to v4), written from the Milestone 1 document.
+  - Wording for F6 and R16–R20 (`[new]`), the `[deleted]` tags on R14 and R15 with F5 marked as
+    historical, and new wording for R07, R09, R12 and R13 (`[modified]`).
+  - Changes to BR-02 (deadline classes, working day), the glossary, the traceability tables and
+    the revision history.
+  - Fixes for three rounds of review comments.
+  - The final SRS in Markdown, split into three files that Renad, Deema and Nada committed.
+- **Verification and changes:**
+  - We reviewed the SRS in three rounds, and the changes were applied.
+  - Renad read the output and corrected values that were changed by mistake (for example, working
+    hours).
+  - The three committed parts were compared word for word with the final Word version: they match.
