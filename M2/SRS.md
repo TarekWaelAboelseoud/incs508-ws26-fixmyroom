@@ -347,7 +347,261 @@ Six features and twenty requirement IDs. F5 and its requirements R14 and R15 wer
 
 <!-- KEEP-LINE: Renad deletes this line at the very end -->
 
-<!-- NADA-BLOCK: replace this whole line with the file part-nada.md (sections 4.4 to 6) -->
+### 4.4 F4: Track and Close Requests
+
+#### 4.4.1 Description and Priority
+
+**Priority: High.** Residents must be able to check the progress of their requests at any time. A request can only be closed after the resident confirms that the problem has been fixed or the confirmation period has ended. This feature supports BG3 as it keeps residents informed and BG1 as it ensures no request is closed without being properly handled.
+
+#### 4.4.2 Stimulus/Response Sequences
+
+| **Stimulus** | **Response** |
+|---|---|
+| A request’s status changes | The resident is able to see the updated status on their request and receives an email notification. |
+| The caretaker changes the status to *Resolved* | The system asks the resident to confirm that their problem has actually been fixed. |
+| The resident confirms the resolution | The request status changes to *Closed*. |
+| The resident reopens the request and adds a comment | The request status changes back to *Assigned*. |
+| The confirmation period defined in BR-05 passes without a response | The system automatically closes the request. |
+
+#### 4.4.3 Functional Requirements
+
+[modified] R12 — **Status visibility and notification** · Type: **FR** · Priority: **High**
+
+- **Statement:** Residents must be able to view the status of all of their requests (see Status in Appendix A). They must also be able to see the scheduled visit time and the full status history, including the date and time of each update. Whenever a request's status changes, the system must display the new status within 5 seconds and send an email (3.4) to the resident within 5 minutes. Both times start when the status change reaches the server. For a change made offline (R11), the 5 seconds for the display are part of the 60 seconds in R11, counted from the reconnection. The 5 minutes for the email start when the change has synced.
+- **Source:** Case, Problem bullet 2 ("Residents do not know whether anyone is working on their request"); BG3.
+- **Verification:** *Given a resident with an open request, when a caretaker changes its status to In Progress, then the new status should appear within 5 seconds and the resident must receive an email within 5 minutes. Given a caretaker who changed a status while offline, when the device reconnects, then the new status appears within the 60 seconds of R11, and the resident gets the email within 5 minutes after the change has synced.*
+- **Prototype:** PT12.
+
+[modified] R13 — **Resident confirmation and closing** · Type: **FR** · Priority: **High**
+
+- **Statement:** When a caretaker marks a request as *Resolved*, the system must ask the resident who first reported the request (BR-05) to confirm that the problem has been fixed. That resident must have two options: confirm the problem is fixed, which changes the request status to *Closed*, or reopen the request by adding a comment, which changes its status back to *Assigned*. If the resident does not respond before the confirmation period defined in BR-05 passes, the system will automatically close the request. Other residents linked to the request (BR-04) only receive its updates.
+- **Source:** Case, In Scope "Closing requests"; BG1 and BG3.
+- **Verification:** *Given a request with the status Resolved, when the resident does not respond before the BR-05 confirmation period ends, then the request status changes to Closed. When the resident reopens the request before the confirmation period ends, then its status changes back to Assigned and the resident's comment is saved. Given a request linked to several residents (BR-04), when a resident who did not report it first tries to confirm or reopen it, then the system does not allow it, and the resident who reported it first still can.*
+- **Prototype:** PT13.
+
+### 4.5 F5: Management Reports (removed in Milestone 2)
+
+#### 4.5.1 Description and Priority
+
+**Removed in Milestone 2.** The requirements R14 and R15 stay below with their original text and the deleted tag. BG4 is now served by F6. This whole section 4.5 is historical and not binding. It is kept only to show what was removed, and nothing in it applies to version 2.0.
+
+**Former priority: Medium.** This feature helps Ms. Kraus get the information and numbers she needs to show the management board. It needs F1–F4 to collect correct information and times, so we will do it after them. It mainly helps with BG4.
+
+#### 4.5.2 Stimulus/Response Sequences (historical, not binding)
+
+| **Stimulus** | **Response** |
+|---|---|
+| Ms. Kraus selects a time period, building and urgency level | The system displays the number of requests, the median and 90th-percentile times for first response and resolution, and the percentage of requests that met the BR-02 targets (R14). |
+| Ms. Kraus selects a time period | The system displays the number of new, closed and open requests for each building and problem category, and the 10 oldest open requests (R15). |
+| Ms. Kraus clicks *Export* | The system generates and downloads a CSV file containing the report data. |
+
+#### 4.5.3 Functional Requirements (historical, not binding)
+
+[deleted] R14 — **Handling-time report** · Type: **FR** · Priority: **Medium**
+
+- **Statement:** The head of housing operations and the head caretaker must be able to generate a report by selecting a time period, building and urgency level. The report must show the total number of requests, the median and 90th-percentile times for both first response and resolution, and the percentage of requests that met the targets defined in BR-02. Users must also be able to export the report (3.1).
+- **Source:** Case, BG4; In Scope "Reports for management"; Problem bullet 4; First Question 6 (which numbers does Ms. Kraus need).
+- **Verification:** *Given 10 closed requests in March for Haus A, when Ms. Kraus selects March and Haus A, then the report displays 10 requests, both median times, both 90th-percentile times and the percentage of requests that met the BR-02 targets. The exported CSV file must contain the same figures shown in the report.*
+- **Prototype:** PT14.
+
+[deleted] R15 — **Volume and backlog report** · Type: **FR** · Priority: **Medium**
+
+- **Statement:** The head of housing operations and the head caretaker must be able to view the number of new, closed and currently open requests for a selected time period, grouped by building and problem category. The report must also include a list of the 10 oldest open requests and provide an option to export the results (3.1).
+- **Source:** Case, BG4; In Scope "Reports for management"; Problem bullet 4 ("Management cannot determine how quickly problems are fixed"); First Question 6.
+- **Verification:** *Given open requests in Haus A and Haus B, when the report is opened, then the system displays the request counts for each building and problem category, along with the 10 oldest open requests and how many days each has been open.*
+- **Prototype:** PT15.
+
+### 4.6 F6: Maintenance Deadline Monitoring and Escalation
+
+#### 4.6.1 Description and Priority
+
+**Priority: High.** The system gives every request a deadline. It reminds the caretaker before the deadline. If the deadline is missed, it tells the head caretaker. The caretaker can also explain why the problem is late. A live dashboard shows which requests are on time and which are late. This helps fix urgent problems faster (BG2) and lets management see how quickly problems are fixed (BG4).
+
+#### 4.6.2 Stimulus/Response Sequences
+
+| **Stimulus** | **Response** |
+|---|---|
+| A new request is sent, or its urgency is changed. | The system sets and shows when the request should get its first reply and when it should be fixed (R16). |
+| An active request reaches the Approaching status (BR-02). | The system sends a reminder to the assigned caretaker, or to the head caretaker if a contractor has the job or nobody is assigned (R17). |
+| An active request becomes Overdue (BR-02). | The system notifies the head caretaker (R18). |
+| The assigned caretaker, or the head caretaker for a contractor job, records a reason for the delay | The system saves the reason with the request (R19). |
+| The head caretaker or the head of housing operations opens the dashboard to see how the requests are going. | The system shows active requests by deadline status, how long they have been handled, and the percentage of requests that meet their deadlines (R20). |
+
+#### 4.6.3 Functional Requirements
+
+[new] R16 — **Maintenance deadline calculation** · Type: **FR** · Priority: **High**
+
+- **Statement:** The system must show when each maintenance request should get its first reply and when it should be fixed. These times depend on how urgent the request is and the targets in BR-02. If the urgency changes, the system must update the deadlines. All deadlines are counted from the time the request was submitted, also after an urgency change or a reopening (BR-02).
+- **Source:** Case, Problem bullet 4 ("Management cannot determine how quickly problems are fixed"); In Scope "Tracking request status"; BG2, BG4.
+- **Verification:** *Given* an Urgent request, *when* it is sent, *then* the system shows when it should get its first reply and when it should be fixed, using the Urgent targets in BR-02. *Given* the head caretaker changes the urgency to Low, *then* the system updates the deadlines using the Low targets. Given a Normal request submitted on Monday at 09:00, when the head caretaker changes it to Urgent on Monday at 14:00, then the resolution deadline is Tuesday at 09:00.
+- **Prototype:** PT16.
+
+[new] R17 — **Approaching-deadline warning** · Type: **FR** · Priority: **High**
+
+- **Statement:** The system must notify the assigned caretaker when an active maintenance request reaches the Approaching status defined in BR-02. If the request is assigned to a contractor or is still unassigned, the notification must be sent to the head caretaker instead. Contractors have no account (A07), so the head caretaker, who assigned the job, receives it.
+- **Source:** Case, Problem bullet 1 (requests "remain unanswered for days"); Problem bullet 3 (no overview of priorities); BG1, BG2.
+- **Verification:** Given an active request, when it reaches the Approaching status (BR-02), then the assigned caretaker gets a notification. Given an active request assigned to a contractor, when it reaches the Approaching status, then the head caretaker gets the notification. Given an active request that is still unassigned, when it reaches the Approaching status, then the head caretaker gets the notification. Given a request that is Resolved, then no notification is sent.
+- **Prototype:** PT17.
+
+[new] R18 — **Overdue resolution escalation** · Type: **FR** · Priority: **High**
+
+- **Statement:** The system must notify the head caretaker when an active maintenance request becomes Overdue according to BR-02. This is separate from R08, which covers urgent requests that remain unassigned.
+- **Source:** Case, Problem bullet 1; Problem bullet 4; BG2, BG4.
+- **Verification:** Given an active Urgent request, when 24 hours pass from its submission and it is not Resolved, then it becomes Overdue (BR-02) and the head caretaker gets a notification.
+- **Prototype:** PT18.
+
+[new] R19 — **Delay justification** · Type: **FR** · Priority: **Medium**
+
+- **Statement:** The system must let the assigned caretaker write why a request was not fixed on time. If the request is assigned to a contractor, the head caretaker writes the reason.
+- **Source:** Case, Problem bullet 4; In Scope "Reports for management"; BG4.
+- **Verification:** *Given* a request that is late, *when* the assigned caretaker writes "replacement part unavailable", *then* the system saves the reason so the head caretaker can read it. *Given a late request assigned to a contractor, when the head caretaker writes a reason, then the system saves it. Given a caretaker who is not assigned to the request, then they cannot write a reason.*
+- **Prototype:** PT19.
+
+[new] R20 — **Live deadline monitoring dashboard** · Type: **FR** · Priority: **Medium**
+
+- **Statement:** The system must give the head caretaker and head of housing operations a dashboard to see all active requests (Appendix A), if they are on time or late, how long they take, and the compliance rate (Appendix A).
+- **Source:** Case, Problem bullet 4; In Scope "Reports for management"; BG4.
+- **Verification:** *Given* requests with different deadlines, *when* the head caretaker opens the page, *then* they can see if each request is Within target, Approaching or Overdue, and how long it has been taking. They can also see the compliance rate. Given 4 requests resolved in the last 30 days, 3 of them within target, then the compliance rate is 75%. Given no resolved request in that period, then the dashboard shows "no data". *Given* a request changes, *then* the page updates by itself without reloading.
+- **Prototype:** PT20.
+
+## 5. Other Nonfunctional Requirements
+
+The non-functional requirements (NFR) and constraints (C) have already been defined and numbered in Section 4. This section groups them according to their quality areas without repeating their statements, following the DRY principle.
+
+### 5.1 Performance Requirements
+
+The expected response times are defined in their related requirements: request confirmation within 5 seconds (R02), status updates within 5 seconds and email notifications within 5 minutes, counted from the moment the change reaches the server (R12), and offline synchronization within 60 seconds, including the display of the status (R11). The system is expected to support approximately 600 users and receive around 20 new requests per day (A01, A02).
+
+### 5.2 Safety Requirements
+
+The safety of residents and caretakers is addressed through existing requirements. An emergency notice is displayed on the reporting form when an urgent hazard is reported (R02, BR-01), and a caretaker is notified immediately (R08). Room-entry rules are also in place to protect residents and respect their privacy (R09, BR-03). No additional safety requirements are included in version 2.0.
+
+### 5.3 Security Requirements
+
+User authentication is covered in **R01**, while the protection of residents' personal data is covered in **R05**. The permissions given to each user role are defined in **BR-06**, and the period for which personal data is stored is defined in **BR-07**. The encryption of data during transmission is described in Section 3.4.
+
+### 5.4 Software Quality Attributes
+
+| **Attribute** | **Where it is specified** |
+|---|---|
+| Usability and multilingual support | R04 |
+| Reliability in areas with no network connection | R11 |
+| Privacy and legal compliance | R05 |
+| Availability target (uptime) | **Not set in version 2.0.** To be agreed with the client, T5 |
+| Maintainability | Business values are defined in BR-01 to BR-07, allowing changes to be made in one place rather than across multiple requirements. |
+
+### 5.5 Business Rules
+
+The following rules describe how CampusLiving operates. They are **not separate requirements**, but are applied through requirements R02, R03, R05, R06, R07, R08, R09, R12, R13, R16, R17, R18, R19 and R20.
+
+#### BR-01 Problem types and default urgency
+
+Each problem type is given one default urgency level to avoid confusion or conflicting decisions. For problems marked with ⚠, the reporting form displays the following emergency notice: *"If anyone is in danger, call 112 first."*
+
+| **Category** | **Problem type** | **Default urgency** |
+|---|---|---|
+| Gas | Gas smell ⚠ | **Urgent** |
+| Electrical | Sparks, burning smell or exposed wires ⚠ | **Urgent** |
+| Electrical | No electricity in the whole room or corridor | **Urgent** |
+| Electrical | A single socket or light is not working | Normal |
+| Plumbing | Active water leak or flooding | **Urgent** |
+| Plumbing | Blocked toilet, shower or sink | Normal |
+| Plumbing | No hot water | Normal |
+| Plumbing | Leaking or Dripping tap | Low |
+| Heating | Heating isn’t working (1 October to 30 April) | **Urgent** |
+| Heating | Radiator making noise or not regulating temperature | Low |
+| Doors, windows, locks | Door or window cannot be properly locked or secured | **Urgent** |
+| Doors, windows, locks | Door or window is difficult to operate or damaged but remains secure | Normal |
+| Fire safety | Faulty or missing smoke detector, alarm or fire extinguisher; blocked escape route ⚠ | **Urgent** |
+| Shared appliances | Washing machine, dryer, oven or hob is not working | Normal |
+| Furniture and fittings | Bed, desk, chair or wardrobe broken | Low |
+| Other | Any other issue (description required) | Normal |
+
+#### BR-02 Working hours and response targets
+
+Caretakers work from Monday to Friday, between 08:00 and 16:00 (A03). Outside regular working hours, the on-call caretaker is responsible for handling Urgent requests.
+
+| **Urgency** | **First response (Submitted to Assigned)** | **Resolution (Submitted to Resolved)** |
+|---|---|---|
+| **Urgent** | 1 hour, at any time | 24 hours |
+| Normal | 1 working day | 5 working days |
+| Low | 3 working days | 20 working days |
+
+These targets are proposals (⚠ T1).
+
+One working day equals eight working hours (08:00 to 16:00, A03). Time outside working hours and at weekends does not count towards the Normal and Low targets. The Urgent targets use continuous elapsed time. Example: a Normal request submitted on Friday at 15:00 has its first-response deadline on Monday at 15:00. This definition is a proposal (⚠ T1).
+
+These classes always use the resolution time in the table above and do not overlap. A request is Within target when less than 80% of its resolution time has passed. It is Approaching when 80% or more, but less than 100%, has passed. It is Overdue when 100% or more has passed and the request is not Resolved.
+
+Deadlines always start when the request is first sent. If the urgency changes, the new deadline is still counted from the first time the request was sent, not from when the urgency changed.
+
+**Example:** A Normal request is sent on Monday at 09:00. At 14:00 on the same Monday, it is changed to Urgent. Its new deadline is Tuesday at 09:00. If the new deadline has already passed, the request becomes Overdue right away.
+
+If a request is opened again, it keeps its original deadline. The time does not start again.
+
+The system only watches active requests (Appendix A). When a request is marked as Resolved, the warnings stop, and it disappears from the dashboard, even if the resident has not confirmed it yet (BR-05). But it still counts in the compliance rate.
+
+If the resident opens the request again, the system watches it again using the old deadline. This means it can become Overdue immediately, and R18 will apply.
+
+A caretaker can mark a request as Resolved while offline (R11). The system uses the time recorded for this update, not the time of the synchronization, for the deadline status and the compliance rate (R20). Before the synchronization, the system cannot know that the work is done, so it may already have sent a warning or an escalation (R17, R18).
+
+#### BR-03 Room-entry rule
+
+When submitting a request, the resident is asked: "May a caretaker enter my room if I am not there?" (Yes / No). The default answer is **No**. The rows below are read in order, and the first row that matches applies.
+
+| **\#** | **Situation (first match wins)** | **Rule** |
+|---|---|---|
+| 1 | **Shared area** | Permission from residents is not required. |
+| 2 | **Resident answered "Yes"** | The caretaker may enter the room during the announced time window, even if the resident is absent. The resident is notified at least 24 hours before the visit, except for Urgent requests. |
+| 3 | **Resident answered "No", the request is Urgent (gas smell, sparks or active water leak) and the resident cannot be contacted within 30 minutes (⚠ T2)** | The head caretaker may authorise room entry. The resident is notified afterwards. |
+| 4 | **Resident answered "No" (all other cases)** | The resident must first confirm the proposed visit time through the system (R09). |
+
+Visits by an external contractor follow the same rows. The room-entry answer is sent to the contractor in the work order (3.4).
+
+#### BR-04 What counts as a duplicate
+
+A request is considered a duplicate if there is already an **open request** (not *Closed*) for the **same location** (the same room or shared area) and the **same problem type**. Residents who select "I am also affected" are linked to the existing request and receive its updates.
+
+#### BR-05 Closing rule
+
+1. Only a caretaker or the head caretaker can change a request's status to *Resolved*. When an external contractor reports that a job is complete, the head caretaker is notified, checks the completed work and marks the request as *Resolved*.
+2. The resident has **7 calendar days** after the request is marked *Resolved* to confirm the resolution or reopen the request. If no response is received during this period, the request is automatically marked as *Closed*.
+3. If a request is reopened, its status returns to *Assigned*, and its previous history is preserved.
+4. If several residents are linked to one request (BR-04), only the resident who first reported it can confirm or reopen it. The other affected residents only receive its updates.
+
+#### BR-06 Roles and permissions
+
+| **Action** | **Resident** | **Caretaker** | **Head caretaker** | **Housing office** | **Head of housing ops** | **Contractor (link)** |
+|---|---|---|---|---|---|---|
+| Create and see own requests | ✓ |  |  |  |  |  |
+| See requests assigned to them |  | ✓ | ✓ (all) | read-only (all) | read-only (all) | ✓ (own job only) |
+| Change urgency |  |  | ✓ |  |  |  |
+| Assign to caretaker or contractor |  |  | ✓ |  |  |  |
+| Schedule a visit; update status |  | ✓ | ✓ |  |  | confirm and complete own job only |
+| See resident name and email |  | only assigned requests | ✓ | ✓ |  | room only, no name |
+| Create resident accounts |  |  |  | ✓ |  |  |
+| View the deadline dashboard |  |  | ✓ |  | ✓ |  |
+| Record a delay reason |  | ✓ (assigned only) | ✓ (contractor jobs) |  |  |  |
+
+#### BR-07 Data retention (⚠ T4)
+
+Residents' personal information (name and email) is deleted or anonymized **12 months after their tenancy ends.** Anonymized request information, including the building, problem type and timestamps, is retained so that the deadline monitoring and the compliance rate (R20) stay accurate.
+
+## 6. Other Requirements
+
+There are no other requirements in version 2.0.
+
+**Not in version 2.0 (kept out to avoid "dead business", YAGNI).** These were not asked for in the case or are marked "probably out of scope", and they go to the product backlog until a stakeholder asks for them:
+
+| **Item** | **Reason** |
+|---|---|
+| Rent payments, room allocation | Case: probably out of scope |
+| Purchasing of spare parts, contractor invoicing | Case: probably out of scope; costs stay outside the system (A09) |
+| Native mobile apps, SMS or push notifications | Budget (A08); email is enough for the goals |
+| The system does not use AI to look at pictures or text and decide what type of problem it is. | Nobody asked for it |
+| Contractor accounts with password login | Secure link is enough for now (A07) |
+| Detailed management reports and CSV export | Removed with F5 in Milestone 2. The dashboard (R20) covers the deadline figures |
+
 
 ## Appendix A: Glossary
 
