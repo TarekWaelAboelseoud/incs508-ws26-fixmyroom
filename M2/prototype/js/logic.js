@@ -249,6 +249,7 @@ window.FMR = window.FMR || {};
         S().sessions[u.id] = false;
       });
   }
+
   /* ---------- F6: deadlines (R16) and their notifications (R17, R18) ---------- */
 
   // R16 / BR-02: always counted from submission, so an urgency change recalculates
@@ -270,6 +271,7 @@ window.FMR = window.FMR || {};
     if (S().now >= due.approaching) return 'approaching';
     return 'within';
   }
+
   // R17: the assigned caretaker, or the head caretaker for a contractor job or no assignee
   function warningRecipient(req) {
     const caretakerJob = req.assignee && req.assignee.kind === 'caretaker';
@@ -307,7 +309,7 @@ window.FMR = window.FMR || {};
   function housekeeping() {
     escalateUnassignedUrgent();
     autoCloseResolved();
-     anonymizeFormerResidents();
+    anonymizeFormerResidents();
     watchDeadlines();
   }
 
@@ -322,6 +324,7 @@ window.FMR = window.FMR || {};
   L.deadlines = deadlinesOf;
   L.deadlineStatus = deadlineStatusOf;
   L.warningRecipient = warningRecipient;
+
   // every user action takes one simulated minute, so history stays in order
   L.afterAction = () => {
     S().now += MIN;
@@ -753,8 +756,6 @@ window.FMR = window.FMR || {};
     const assignee = find.person(req.assignee);
     if (assignee) sendMail(assignee, 'jobAssigned', reqCtx(req));
   };
-
-
 
   /* ---------- R10 worklist order ---------- */
 
