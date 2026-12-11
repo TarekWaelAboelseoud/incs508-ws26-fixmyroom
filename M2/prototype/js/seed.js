@@ -310,6 +310,7 @@ window.FMR = window.FMR || {};
       description: 'Two corridor lights on floor 2 stay off.',
       assign: { at: tuesdayMorning + DAY, to: { kind: 'contractor', id: 'c-elec' }, token: 'demo-f6-order' },
     });
+
     // F6 (R18): Normal request from 16 Nov, past its resolution deadline since 23 Nov
     const twoWeeksAgo = new Date(2026, 10, 16, 10, 0).getTime();
     out.door = makeRequest(state, {
