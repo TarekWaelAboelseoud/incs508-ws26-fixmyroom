@@ -363,7 +363,7 @@ window.FMR = window.FMR || {};
         <button class="btn primary sm" data-action="confirmVisit" data-id="${req.id}">${h(t('my.confirmVisit'))}</button>${badge(['PT09', 'R09'])}</div>`);
     }
     if (req.status === 'resolved' && reporter) {
-      const closesAt = req.resolvedAt + R.confirmDays * DAY;
+      const closesAt = (req.resolvedRecordedAt || req.resolvedAt) + R.confirmDays * DAY;
       parts.push(`<div class="callout">${h(t('my.resolvedAsk', { when: F.fmtDate(closesAt) }))} ${badge(['PT13', 'R13'])}
         <div class="row gap">
           <button class="btn primary sm" data-action="residentConfirm" data-id="${req.id}">${h(t('my.confirmFixed'))}</button>
