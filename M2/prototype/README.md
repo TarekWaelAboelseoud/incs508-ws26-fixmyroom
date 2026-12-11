@@ -12,6 +12,8 @@ It is plain HTML, CSS and JavaScript: no install, no build step, no server, no i
 |---|---|
 | F5 Management Reports removed, `[deleted]` R14 and R15 | The report screens PT14 and PT15 and their CSV export are removed. |
 | F6 Maintenance Deadline Monitoring and Escalation added, `[new]` R16–R20 | PT16 deadline display, PT17 approaching-deadline warning and PT18 overdue notice are added. PT19 and PT20 are added in the R19 and R20 part (see the demo script). |
+| `[modified]` R07: the head caretaker assigns and reassigns; a contractor's secure link stops working once the job is given to someone else (3.4) | PT07: reassigning to the current owner is refused, the history shows "Reassigned from … to …", the previous contractor's link says the job is assigned to someone else, and a new contractor gets a new work order. |
+| `[modified]` R12: a change made offline shows on the timeline after the synchronization (R11), and its email goes out once it has synced | PT12: an offline status change appears on the resident's timeline only after the sync, marked "recorded offline at …". A Resolved update made offline keeps the time it was pressed, which counts for the deadline status, the compliance rate and the BR-05 confirmation period. |
 
 ## How to run it
 
@@ -83,6 +85,7 @@ Start from **Reset demo**. "Act as X" means choosing X in the *Act as* list.
 | `js/logic.js` | One function per requirement, with the BR-06 permission checks; F6 deadlines and notices |
 | `js/seed.js` | Demo data: three buildings, 15 people, 40 requests |
 | `js/views.js` | Screens, each labelled with its PT/R badge |
+| `js/dashboard.js` | F6: PT19 delay reason and PT20 Maintenance Deadline Dashboard (counts, share of resolution time used, elapsed handling time, compliance rate) |
 | `js/app.js` | Starts the app and connects clicks and forms to the logic |
 
 ## What is simulated
