@@ -41,6 +41,16 @@ window.FMR = window.FMR || {};
     const due = F.logic.deadlines(req);
     return t('deadline.line', { first: F.fmtDate(due.firstResponse), resolution: F.fmtDate(due.resolution) });
   };
+  
+  // one banner listing the requests in a given deadline status
+  const deadlineBanner = (requests, status, key, kind, badges) => {
+    const hits = requests.filter((r) => F.logic.deadlineStatus(r) === status);
+    if (!hits.length) return '';
+    const list = hits
+      .map((r) => `${r.id} (${F.typeLabel(r.typeId)}, ${F.fmtDate(F.logic.deadlines(r).resolution)})`)
+      .join(' · ');
+    return `<div class="flash ${kind}">${status === 'overdue' ? '🚨' : '⏰'} ${h(t(key, { list }))} ${badges}</div>`;
+  };
 
   const pad = (n) => String(n).padStart(2, '0');
   V.toDateInput = (ts) => {
@@ -109,6 +119,7 @@ window.FMR = window.FMR || {};
       case 'alert': return t('hist.alert', { names: e.to.map((id) => by(id)).join(', ') });
       case 'contractorAccepted': return t('hist.contractorAccepted');
       case 'contractorDone': return t('hist.contractorDone');
+      case 'deadlineWarning': return t('hist.deadlineWarning', { name: by(e.to) });
       default: return e.type;
     }
   }
@@ -453,7 +464,10 @@ window.FMR = window.FMR || {};
           </div></article>`;
       })
       .join('');
-    return banner + card(
+    // PT17: each person sees only the warnings addressed to them (R17)
+    const mine = list.filter((r) => (F.logic.warningRecipient(r) || {}).id === user.id);
+    const warning = deadlineBanner(mine, 'approaching', 'deadline.approachingBanner', 'warn', badge(['PT17', 'R17']));
+    return banner + warning + card(
       t('work.title'),
       badge(['PT10', 'R10'], ['PT11', 'R11'], ['PT16', 'R16']),
       `<p class="muted">${h(t('work.sorted'))}</p>${rows || `<p class="muted">${h(t('work.empty'))}</p>`}`,
@@ -499,7 +513,11 @@ window.FMR = window.FMR || {};
           <th>${h(t('field.status'))}</th><th>${h(t('field.assignee'))}</th><th>${h(t('field.affected'))}</th><th></th>
         </tr></thead><tbody>${rows}</tbody></table></div>`
       : `<p class="muted">${h(t('triage.empty'))}</p>`;
-    return card(t('triage.title'), badge(['PT06', 'R06'], ['PT07', 'R07'], ['PT08', 'R08'], ['PT16', 'R16']),
+    // PT17: warnings addressed to the head caretaker (R17)
+    const forHead = all.filter((r) => (F.logic.warningRecipient(r) || {}).id === user.id);
+    const notices =
+      deadlineBanner(forHead, 'approaching', 'deadline.approachingBanner', 'warn', badge(['PT17', 'R17']));
+    return notices + card(t('triage.title'), badge(['PT06', 'R06'], ['PT07', 'R07'], ['PT08', 'R08'], ['PT16', 'R16']),
       `${onCall}<div class="chips">${filters}</div>${table}`);
   };
 

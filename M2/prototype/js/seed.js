@@ -294,6 +294,22 @@ window.FMR = window.FMR || {};
       location: { kind: 'room', building: 'C', room: 'C-2-08' },
       description: 'Water is dripping through the ceiling above the desk.',
     });
+
+    // F6 (R16-R18). Both Normal requests below reach 80% of their resolution time
+    // (BR-02 Approaching) on Monday 30 Nov at 10:00, so "+1 h" shows R17.
+    const tuesdayMorning = new Date(2026, 10, 24, 10, 0).getTime();
+    out.hotWater = makeRequest(state, {
+      residentId: 'u-noah', typeId: 'hotwater', createdAt: tuesdayMorning, entryAllowed: true,
+      location: { kind: 'room', building: 'A', room: 'A-1-07' },
+      description: 'No hot water in the shower since Monday evening.',
+      assign: { at: tuesdayMorning + 4 * HOUR, to: careTaker('u-ahmed') },
+    });
+    out.corridorLight = makeRequest(state, {
+      residentId: 'u-jonas', typeId: 'socket', createdAt: tuesdayMorning + 5 * MIN,
+      location: { kind: 'shared', building: 'C', area: 'corridor' },
+      description: 'Two corridor lights on floor 2 stay off.',
+      assign: { at: tuesdayMorning + DAY, to: { kind: 'contractor', id: 'c-elec' }, token: 'demo-f6-order' },
+    });
     return out;
   }
 

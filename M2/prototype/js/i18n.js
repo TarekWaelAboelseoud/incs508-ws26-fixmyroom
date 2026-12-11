@@ -238,6 +238,7 @@ window.FMR = window.FMR || {};
       'hist.contractorDone': 'Contractor reported the job complete',
       'hist.autoClosed': 'Closed automatically: no answer within {days} days (BR-05)',
       'hist.offline': 'recorded offline at {when}',
+      'hist.deadlineWarning': 'Approaching-deadline warning sent to {name}',
       'deadline.title': 'Deadlines (BR-02)',
       'deadline.first': 'First reply by',
       'deadline.resolution': 'Fixed by',
@@ -506,6 +507,7 @@ window.FMR = window.FMR || {};
       'hist.contractorDone': 'Fremdfirma hat den Auftrag als erledigt gemeldet',
       'hist.autoClosed': 'Automatisch geschlossen: keine Antwort innerhalb von {days} Tagen (BR-05)',
       'hist.offline': 'offline erfasst um {when}',
+      'hist.deadlineWarning': 'Warnung vor Fristablauf gesendet an {name}',
       'deadline.title': 'Fristen (BR-02)',
       'deadline.first': 'Erste Reaktion bis',
       'deadline.resolution': 'Behoben bis',
@@ -597,6 +599,10 @@ window.FMR = window.FMR || {};
         subject: `Emergency entry to your room (${c.id})`,
         body: `Your room was entered on ${c.when} because of an urgent problem (${c.type}) and we could not reach you within ${c.minutes} minutes. The entry was recorded.`,
       }),
+      deadlineWarning: (c) => ({
+        subject: `Deadline approaching: ${c.id}`,
+        body: `Request ${c.id} (${c.type}, ${c.location}, ${c.urgency}) has used 80% of its resolution time. It must be fixed by ${c.due} (BR-02).`,
+      }),
     },
     de: {
       activation: (c) => ({
@@ -646,6 +652,10 @@ window.FMR = window.FMR || {};
       emergencyEntry: (c) => ({
         subject: `Notfallzutritt zu deinem Zimmer (${c.id})`,
         body: `Dein Zimmer wurde am ${c.when} wegen eines dringenden Problems (${c.type}) betreten, und wir konnten dich innerhalb von ${c.minutes} Minuten nicht erreichen. Der Zutritt wurde protokolliert.`,
+      }),
+      deadlineWarning: (c) => ({
+        subject: `Frist naht: ${c.id}`,
+        body: `Meldung ${c.id} (${c.type}, ${c.location}, ${c.urgency}) hat 80 % ihrer Behebungszeit verbraucht. Sie muss bis ${c.due} behoben sein (BR-02).`,
       }),
     },
   };
