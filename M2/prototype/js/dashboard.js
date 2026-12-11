@@ -63,7 +63,7 @@ window.FMR = window.FMR || {};
   L.deadlineInfo = (req, at = S().now) => {
     const due = L.deadlines(req);
     let status = 'within';
-    if (at >= due.resolution) status = 'overdue';
+    if (at > due.resolution) status = 'overdue';
     else if (at >= due.approaching) status = 'approaching';
     return { firstDue: due.firstResponse, resolutionDue: due.resolution, used: shareUsed(req, at), status };
   };

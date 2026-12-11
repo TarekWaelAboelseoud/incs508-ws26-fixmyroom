@@ -181,7 +181,7 @@ window.FMR = window.FMR || {};
     req.affected.map(find.user).filter((u) => u && u.role === 'resident');
 
   function mailResidentsStatus(req, note) {
-    const confirmBy = req.status === 'resolved' ? req.resolvedAt + R.confirmDays * DAY : null;
+    const confirmBy = req.status === 'resolved' ? (req.resolvedRecordedAt || req.resolvedAt) + R.confirmDays * DAY : null;
     residentsOf(req).forEach((u) =>
       sendMail(u, 'status', (lang) => ({
         ...reqCtx(req)(lang),
@@ -228,7 +228,7 @@ window.FMR = window.FMR || {};
 
   function autoCloseResolved() {
     S().requests
-      .filter((r) => r.status === 'resolved' && S().now >= r.resolvedAt + R.confirmDays * DAY)
+      .filter((r) => r.status === 'resolved' && S().now >= (r.resolvedRecordedAt || r.resolvedAt) + R.confirmDays * DAY)
       .forEach((r) => {
         r.closedAt = S().now;
         setStatus(r, 'closed', null, { auto: true });
@@ -267,7 +267,7 @@ window.FMR = window.FMR || {};
   function deadlineStatusOf(req) {
     if (!F.ACTIVE_STATUSES.includes(req.status)) return null;
     const due = deadlinesOf(req);
-    if (S().now >= due.resolution) return 'overdue';
+    if (S().now > due.resolution) return 'overdue';
     if (S().now >= due.approaching) return 'approaching';
     return 'within';
   }

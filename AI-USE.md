@@ -359,6 +359,8 @@ date, tool, team member, purpose, output, and how the output was checked and cha
     errors.
   - **Changed after testing:** the "Approaching" point set to 80 % (SRS v2.0); the deadline maths
     switched to the PT16 functions so both screens always agree.
+  - **Changed after review (Tarek):** a request exactly at its deadline is not yet Overdue, and the
+    BR-05 confirmation period of a Resolved update made offline starts at the time it was recorded.
 
 ## 17. M2 prototype part 8: test of the prototype against SRS v2.0
 
