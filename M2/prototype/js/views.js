@@ -120,6 +120,7 @@ window.FMR = window.FMR || {};
       case 'contractorAccepted': return t('hist.contractorAccepted');
       case 'contractorDone': return t('hist.contractorDone');
       case 'deadlineWarning': return t('hist.deadlineWarning', { name: by(e.to) });
+      case 'overdue': return t('hist.overdue');
       default: return e.type;
     }
   }
@@ -513,9 +514,10 @@ window.FMR = window.FMR || {};
           <th>${h(t('field.status'))}</th><th>${h(t('field.assignee'))}</th><th>${h(t('field.affected'))}</th><th></th>
         </tr></thead><tbody>${rows}</tbody></table></div>`
       : `<p class="muted">${h(t('triage.empty'))}</p>`;
-    // PT17: warnings addressed to the head caretaker (R17)
+    // PT18: overdue notice for the head caretaker (R18); PT17: warnings addressed to them (R17)
     const forHead = all.filter((r) => (F.logic.warningRecipient(r) || {}).id === user.id);
     const notices =
+      deadlineBanner(all, 'overdue', 'deadline.overdueBanner', 'error', badge(['PT18', 'R18'])) +
       deadlineBanner(forHead, 'approaching', 'deadline.approachingBanner', 'warn', badge(['PT17', 'R17']));
     return notices + card(t('triage.title'), badge(['PT06', 'R06'], ['PT07', 'R07'], ['PT08', 'R08'], ['PT16', 'R16']),
       `${onCall}<div class="chips">${filters}</div>${table}`);

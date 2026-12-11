@@ -310,7 +310,31 @@ window.FMR = window.FMR || {};
       description: 'Two corridor lights on floor 2 stay off.',
       assign: { at: tuesdayMorning + DAY, to: { kind: 'contractor', id: 'c-elec' }, token: 'demo-f6-order' },
     });
+    // F6 (R18): Normal request from 16 Nov, past its resolution deadline since 23 Nov
+    const twoWeeksAgo = new Date(2026, 10, 16, 10, 0).getTime();
+    out.door = makeRequest(state, {
+      residentId: 'u-aisha', typeId: 'door', createdAt: twoWeeksAgo, entryAllowed: true,
+      location: { kind: 'room', building: 'A', room: 'A-2-03' },
+      description: 'The room door sticks and is very hard to open.',
+      assign: { at: twoWeeksAgo + 5 * HOUR, to: careTaker('u-elif') },
+      progress: { at: twoWeeksAgo + DAY },
+    });
     return out;
+  }
+
+  // The warning and the overdue notice the overdue demo request already got (R17, R18)
+  function buildPastDeadlineNotices(state, req) {
+    const due = F.logic.deadlines(req);
+    const head = state.users.find((u) => u.role === 'head');
+    const caretaker = state.users.find((u) => u.id === req.assignee.id);
+    req.deadlineWarnedFor = due.resolution;
+    req.overdueNotifiedFor = due.resolution;
+    req.history.push({ at: due.approaching, type: 'deadlineWarning', to: caretaker.id });
+    req.history.push({ at: due.resolution, type: 'overdue' });
+    req.version += 2;
+    const ctx = (lang) => ({ ...F.logic.reqCtx(req)(lang), due: F.fmtDate(due.resolution, lang) });
+    F.logic.sendMail(caretaker, 'deadlineWarning', ctx, null, due.approaching);
+    F.logic.sendMail(head, 'overdueNotice', ctx, null, due.resolution);
   }
 
   // Emails that would already be in the outbox at the demo start
@@ -381,6 +405,7 @@ window.FMR = window.FMR || {};
     });
     state.reqSeq = state.requests.length;
     buildOutbox(state, scenarios);
+    buildPastDeadlineNotices(state, scenarios.door);
     state.outbox.sort((a, b) => a.at - b.at);
     return state;
   };

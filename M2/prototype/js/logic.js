@@ -296,6 +296,11 @@ window.FMR = window.FMR || {};
         record(r, { type: 'deadlineWarning', to: recipient ? recipient.id : null });
         sendMail(recipient, 'deadlineWarning', deadlineCtx(r, due));
       }
+      if (status === 'overdue' && r.overdueNotifiedFor !== due) {
+        r.overdueNotifiedFor = due;
+        record(r, { type: 'overdue' });
+        sendMail(find.head(), 'overdueNotice', deadlineCtx(r, due));
+      }
     });
   }
 
@@ -740,6 +745,9 @@ window.FMR = window.FMR || {};
     req.resolvedAt = null;
     req.visit = null;
     if (req.contractor) req.contractor.completedAt = null;
+    // BR-02: watched again with its original deadline, so R17 / R18 can fire again
+    req.deadlineWarnedFor = null;
+    req.overdueNotifiedFor = null;
     setStatus(req, 'assigned', user.id);
     mailResidentsStatus(req, text);
     const assignee = find.person(req.assignee);
