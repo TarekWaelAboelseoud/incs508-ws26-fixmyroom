@@ -225,6 +225,8 @@ window.FMR = window.FMR || {};
       'hist.urgencyConfirmed': 'Urgency {u} confirmed',
       'hist.assign': 'Assigned to {name}',
       'hist.reassign': 'Reassigned to {name}',
+      'hist.reassignFrom': 'Reassigned from {from} to {name}',
+      'detail.sameAssignee': 'This request is already assigned to that person. Choose someone else to reassign it.',
       'hist.visitProposed': 'Visit proposed: {when}',
       'hist.visitScheduled': 'Visit scheduled: {when}',
       'hist.visitConfirmed': 'Resident confirmed the visit',
@@ -495,6 +497,8 @@ window.FMR = window.FMR || {};
       'hist.urgencyConfirmed': 'Dringlichkeit {u} bestätigt',
       'hist.assign': 'Zugewiesen an {name}',
       'hist.reassign': 'Neu zugewiesen an {name}',
+      'hist.reassignFrom': 'Neu zugewiesen von {from} an {name}',
+      'detail.sameAssignee': 'Die Meldung ist dieser Person bereits zugewiesen. Wähle jemand anderen, um sie neu zuzuweisen.',
       'hist.visitProposed': 'Termin vorgeschlagen: {when}',
       'hist.visitScheduled': 'Termin geplant: {when}',
       'hist.visitConfirmed': 'Termin von der Person bestätigt',
@@ -591,7 +595,7 @@ window.FMR = window.FMR || {};
       }),
       workOrder: (c) => ({
         subject: `Work order ${c.id}: ${c.type}`,
-        body: `Location: ${c.location}\nProblem: ${c.type}\nDescription: ${c.description}\nUrgency: ${c.urgency}\nPictures: ${c.photos}\nEntry while the resident is absent: ${c.entry}\nRoom-entry rules: follow BR-03; a room may only be entered in the agreed time window.\n\nUse the secure link to accept the job and to report it complete. The link stops working when the job is closed.`,
+        body: `Location: ${c.location}\nProblem: ${c.type}\nDescription: ${c.description}\nUrgency: ${c.urgency}\nPictures: ${c.photos}\nEntry while the resident is absent: ${c.entry}\nRoom-entry rules: follow BR-03; a room may only be entered in the agreed time window.\n\nUse the secure link to accept the job and to report it complete. The link stops working when the job is closed or when the job is given to someone else.`,
       }),
       contractorDone: (c) => ({
         subject: `${c.id}: contractor reports the job complete`,
@@ -649,7 +653,7 @@ window.FMR = window.FMR || {};
       }),
       workOrder: (c) => ({
         subject: `Arbeitsauftrag ${c.id}: ${c.type}`,
-        body: `Ort: ${c.location}\nProblem: ${c.type}\nBeschreibung: ${c.description}\nDringlichkeit: ${c.urgency}\nBilder: ${c.photos}\nZutritt in Abwesenheit der Bewohner:in: ${c.entry}\nZutrittsregeln: BR-03 beachten; ein Zimmer darf nur im vereinbarten Zeitfenster betreten werden.\n\nÜber den sicheren Link kannst du den Auftrag annehmen und als erledigt melden. Der Link funktioniert nicht mehr, wenn der Auftrag abgeschlossen ist.`,
+        body: `Ort: ${c.location}\nProblem: ${c.type}\nBeschreibung: ${c.description}\nDringlichkeit: ${c.urgency}\nBilder: ${c.photos}\nZutritt in Abwesenheit der Bewohner:in: ${c.entry}\nZutrittsregeln: BR-03 beachten; ein Zimmer darf nur im vereinbarten Zeitfenster betreten werden.\n\nÜber den sicheren Link kannst du den Auftrag annehmen und als erledigt melden. Der Link funktioniert nicht mehr, wenn der Auftrag abgeschlossen oder jemand anderem zugewiesen ist.`,
       }),
       contractorDone: (c) => ({
         subject: `${c.id}: Fremdfirma meldet den Auftrag als erledigt`,
@@ -688,6 +692,9 @@ window.FMR = window.FMR || {};
   };
 
   F.t = (key, params) => F.tl(F.currentLang(), key, params);
+
+  // lets other files (dashboard.js) add their own texts
+  F.addTexts = (lang, entries) => Object.assign(T[lang], entries);
 
   F.mail = (key, lang, ctx) => (MAIL[lang] || MAIL.en)[key](ctx);
 

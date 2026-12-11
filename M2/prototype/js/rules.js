@@ -23,6 +23,7 @@ window.FMR = window.FMR || {};
     maxDescription: 1000, // Appendix A
     emergencyContactMinutes: 30, // BR-03 row 3
     syncSeconds: 60, // R11
+    complianceDays: 30, // Appendix A, Compliance rate (last 30 days)
     minPasswordLength: 8,
   };
 
