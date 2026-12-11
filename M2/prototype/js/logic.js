@@ -270,11 +270,40 @@ window.FMR = window.FMR || {};
     if (S().now >= due.approaching) return 'approaching';
     return 'within';
   }
+  // R17: the assigned caretaker, or the head caretaker for a contractor job or no assignee
+  function warningRecipient(req) {
+    const caretakerJob = req.assignee && req.assignee.kind === 'caretaker';
+    return caretakerJob ? find.user(req.assignee.id) : find.head();
+  }
+
+  const deadlineCtx = (req, due) => (lang) => ({
+    ...reqCtx(req)(lang),
+    due: F.fmtDate(due, lang),
+  });
+
+  /*
+   * Each notice is sent once per deadline. The deadline it was sent for is
+   * stored, so a changed urgency (new deadline) can warn again.
+   */
+  function watchDeadlines() {
+    S().requests.forEach((r) => {
+      const status = deadlineStatusOf(r);
+      if (status !== 'approaching' && status !== 'overdue') return;
+      const due = deadlinesOf(r).resolution;
+      if (status === 'approaching' && r.deadlineWarnedFor !== due) {
+        const recipient = warningRecipient(r);
+        r.deadlineWarnedFor = due;
+        record(r, { type: 'deadlineWarning', to: recipient ? recipient.id : null });
+        sendMail(recipient, 'deadlineWarning', deadlineCtx(r, due));
+      }
+    });
+  }
 
   function housekeeping() {
     escalateUnassignedUrgent();
     autoCloseResolved();
-    anonymizeFormerResidents();
+     anonymizeFormerResidents();
+    watchDeadlines();
   }
 
   /* ---------- public operations ---------- */
@@ -287,7 +316,7 @@ window.FMR = window.FMR || {};
   L.reqCtx = reqCtx;
   L.deadlines = deadlinesOf;
   L.deadlineStatus = deadlineStatusOf;
-
+  L.warningRecipient = warningRecipient;
   // every user action takes one simulated minute, so history stays in order
   L.afterAction = () => {
     S().now += MIN;
