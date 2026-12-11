@@ -21,6 +21,9 @@ date, tool, team member, purpose, output, and how the output was checked and cha
 | 7 | 2026-11-29 | Tarek Wael Aboelseoud | Prototype part 3: requirement logic and permissions | No |
 | 8 | 2026-11-29 | Tarek Wael Aboelseoud | Prototype part 4: screens, styles and app wiring | No |
 | 9 | 2026-11-29 | Tarek Wael Aboelseoud | Prototype part 5: testing, fixes and run guide | No |
+| 15 | 2026-12-10 | Youssef Elkess | Check of the Milestone 2 task split | No |
+| 16 | 2026-12-11 | Youssef Elkess | M2 prototype: PT07 reassign, PT19 delay reason, PT20 dashboard, R12 offline time | No |
+| 17 | 2026-12-11 | Youssef Elkess | Test of the prototype against SRS v2.0 | No: read only, no wording |
 
 ## 1. SRS review against the brief, case and template
 
@@ -300,3 +303,78 @@ date, tool, team member, purpose, output, and how the output was checked and cha
   - All snippets were replayed in order on a clean copy of the M1 prototype. The result matched the
     tested code exactly, and the app worked after every commit.
   - **Fixed after testing:** the header still said "Milestone 1".
+
+## 15. M2 prototype part 6: check of the task split
+
+- **Date:** 2026-12-10
+- **Member:** Youssef Elkess
+- **Tool:** Claude (Anthropic, model Claude Opus 5.5), in the Claude desktop app
+- **Prompt:** The team's Milestone 2 split message ("… If this split does not work for someone, tell
+  me tonight …") together with the M2 handout.
+- **Purpose:** Check the task split against the handout: branches, pull requests, the deadline and
+  the dependencies between the parts. This does not touch the SRS.
+- **Output:** A list of risks:
+  - a cutoff for merges before the deadline
+  - PT16–PT18 and PT20 need the same deadline logic
+  - pull requests opened against `main` instead of `Itr2`
+  - merge conflicts in `AI-USE.md`
+- **Verification and changes:** Youssef read the handout himself and chose which points to send to
+  the team.
+
+## 16. M2 prototype part 7: PT07 reassign, PT19 delay reason, PT20 dashboard, R12 offline time
+
+- **Date:** 2026-12-10 to 2026-12-11
+- **Member:** Youssef Elkess
+- **Tool:** Claude (Anthropic, model Claude Opus 5.5), in the Claude desktop app. Claude Code in VS
+  Code fixed indentation and added two steps in the first version.
+- **Prompt:** "… when they finish their parts and my part is ready to be built, I want you to give me
+  every code to put it manually by myself"
+- **Purpose:** Build Youssef's part of the M2 prototype: PT07 reassign (R07), PT19 delay reason
+  (R19), PT20 Maintenance Deadline Dashboard (R20), and the offline Resolved time (R11/R12). This
+  does not touch the SRS.
+- **Output:**
+  - **`js/dashboard.js` (new):** PT19 and PT20. It uses the PT16 functions (`L.deadlines`,
+    `L.deadlineStatus`) for the deadlines and adds the share of resolution time used, the elapsed
+    handling time and the compliance rate.
+  - **`js/logic.js`:** reassigning to the current owner is refused, the history records the
+    previous owner, and the old contractor link stops working (3.4). A Resolved update made offline
+    keeps the time it was pressed (BR-02).
+  - **`js/views.js`, `js/app.js`, `js/i18n.js`, `js/rules.js`, `index.html`, `css/styles.css`:** the
+    dashboard tab for the head caretaker and the head of housing operations, the delay-reason
+    section in the request detail, and the texts in English and German.
+  - **`M2/prototype/README.md`:** the demo steps for R19 and R20, and additions to R07 and R12.
+  - The code was first built on a copy of the M1 prototype, then rebuilt on top of PT16. It was
+    added to the repository as a patch that Youssef applied and committed himself.
+- **Verification and changes:**
+  - **Checked with a test script** (25 checks, kept outside the repository):
+    - reassigning to the same owner is refused, and the history shows the previous owner
+    - the old contractor link stops working
+    - only the assigned caretaker (or the head caretaker for a contractor job) can give a delay
+      reason, and an empty reason is refused
+    - an offline Resolved shows on the timeline only after the sync, keeps the time it was pressed,
+      and sends the email
+    - the dashboard counts, the compliance rate against a hand recount, "no data", German texts
+    - the dashboard status matches PT16 for every active request over 7.5 simulated days
+  - **Browser:** Youssef clicked through the README steps for R07, R12, R19 and R20 with no console
+    errors.
+  - **Changed after testing:** the "Approaching" point set to 80 % (SRS v2.0); the deadline maths
+    switched to the PT16 functions so both screens always agree.
+
+## 17. M2 prototype part 8: test of the prototype against SRS v2.0
+
+- **Date:** 2026-12-11
+- **Member:** Youssef Elkess
+- **Tool:** Claude (Anthropic, model Claude Opus 5.5), in the Claude desktop app
+- **Prompt:** "this is the final SRS you will work on, and check the things to be put in the
+  AI-USE" (translated from Arabic), with `SRS_M2_v4.docx`.
+- **Purpose:** Test the prototype against the final SRS. The AI read the SRS only to compare it with
+  the prototype. It did not write, change or suggest any SRS text.
+- **Output:**
+  - A test script with 15 checks built from the SRS's own examples: BR-02 (Friday 15:00 → Monday
+    15:00, weekends and evenings not counted, 80 % and 100 % points), R07 (contractor A → B), R16
+    and R18 (urgency change), R20 (3 of 4 → 75 %, "no data").
+  - Prototype changes from this test, listed in section 16.
+  - A bug found in Itr2: `F.URGENCIES` was missing from `rules.js`, so the head caretaker's detail
+    window stayed empty. Reported to Tarek.
+- **Verification and changes:** All 15 checks pass on the merged Itr2. Youssef checked the BR-02
+  examples by hand.
