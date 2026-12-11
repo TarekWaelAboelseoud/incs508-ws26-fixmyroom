@@ -220,6 +220,9 @@ window.FMR = window.FMR || {};
     changeUrgency(data, form) {
       act(() => L.changeUrgency(F.currentUser(), form.dataset.id, data.get('urgency'), data.get('reason')));
     },
+    delayReason(data, form) {
+      act(() => L.saveDelayReason(F.currentUser(), form.dataset.id, data.get('reason')), () => t('f6.reasonSaved'));
+    },
     assign(data, form) {
       const [kind, id] = String(data.get('assignee')).split(':');
       act(() => L.assign(F.currentUser(), form.dataset.id, { kind, id }));
