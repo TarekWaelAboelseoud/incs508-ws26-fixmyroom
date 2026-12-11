@@ -29,7 +29,6 @@ window.FMR = window.FMR || {};
   const statusPill = (s) => `<span class="pill st-${s}">${h(F.statusLabel(s))}</span>`;
   const urgencyPill = (u) => `<span class="pill ur-${u}">${h(F.urgencyLabel(u))}</span>`;
 
-  
   /* ---------- F6 helpers: PT16 deadlines, PT17 / PT18 banners ---------- */
 
   const deadlinePill = (req) => {
@@ -41,7 +40,7 @@ window.FMR = window.FMR || {};
     const due = F.logic.deadlines(req);
     return t('deadline.line', { first: F.fmtDate(due.firstResponse), resolution: F.fmtDate(due.resolution) });
   };
-  
+
   // one banner listing the requests in a given deadline status
   const deadlineBanner = (requests, status, key, kind, badges) => {
     const hits = requests.filter((r) => F.logic.deadlineStatus(r) === status);
@@ -594,7 +593,6 @@ window.FMR = window.FMR || {};
          <th>${h(t('field.tenancyEnd'))}</th><th>${h(t('accounts.status'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`);
   };
 
-
   /* ---------- request detail (staff) ---------- */
 
   function urgencySection(user, req) {
@@ -684,6 +682,7 @@ window.FMR = window.FMR || {};
     if (!form) return '';
     return `<section class="sub"><h3>${h(t('detail.statusTitle'))} ${badge(['PT10', 'R10'])}</h3>${form}</section>`;
   }
+
   // PT16: both deadlines and the status; also when the PT17 / PT18 notices went out
   function deadlineSection(user, req) {
     const due = F.logic.deadlines(req);

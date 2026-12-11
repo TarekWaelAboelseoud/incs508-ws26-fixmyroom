@@ -39,6 +39,8 @@ window.FMR = window.FMR || {};
 
   // Appendix A: active requests are the ones watched for deadlines (F6)
   F.ACTIVE_STATUSES = ['submitted', 'assigned', 'scheduled', 'inprogress'];
+
+  F.URGENCIES = ['urgent', 'normal', 'low'];
   F.STATUSES = ['submitted', 'assigned', 'scheduled', 'inprogress', 'resolved', 'closed'];
   F.BUILDINGS = ['A', 'B', 'C'];
 

@@ -72,7 +72,6 @@ window.FMR = window.FMR || {};
     render();
   }
 
-
   /* ---------- click actions ---------- */
 
   const clicks = {
