@@ -181,7 +181,7 @@ window.FMR = window.FMR || {};
     req.affected.map(find.user).filter((u) => u && u.role === 'resident');
 
   function mailResidentsStatus(req, note) {
-    const confirmBy = req.status === 'resolved' ? req.resolvedAt + R.confirmDays * DAY : null;
+    const confirmBy = req.status === 'resolved' ? (req.resolvedRecordedAt || req.resolvedAt) + R.confirmDays * DAY : null;
     residentsOf(req).forEach((u) =>
       sendMail(u, 'status', (lang) => ({
         ...reqCtx(req)(lang),
@@ -228,7 +228,7 @@ window.FMR = window.FMR || {};
 
   function autoCloseResolved() {
     S().requests
-      .filter((r) => r.status === 'resolved' && S().now >= r.resolvedAt + R.confirmDays * DAY)
+      .filter((r) => r.status === 'resolved' && S().now >= (r.resolvedRecordedAt || r.resolvedAt) + R.confirmDays * DAY)
       .forEach((r) => {
         r.closedAt = S().now;
         setStatus(r, 'closed', null, { auto: true });
@@ -267,7 +267,7 @@ window.FMR = window.FMR || {};
   function deadlineStatusOf(req) {
     if (!F.ACTIVE_STATUSES.includes(req.status)) return null;
     const due = deadlinesOf(req);
-    if (S().now >= due.resolution) return 'overdue';
+    if (S().now > due.resolution) return 'overdue';
     if (S().now >= due.approaching) return 'approaching';
     return 'within';
   }
@@ -321,6 +321,7 @@ window.FMR = window.FMR || {};
   L.housekeeping = housekeeping;
   L.sendMail = sendMail;
   L.reqCtx = reqCtx;
+  L.record = record;
   L.deadlines = deadlinesOf;
   L.deadlineStatus = deadlineStatusOf;
   L.warningRecipient = warningRecipient;
@@ -523,10 +524,15 @@ window.FMR = window.FMR || {};
     requireThat(F.can.triage(user));
     const req = find.request(reqId);
     if (['resolved', 'closed'].includes(req.status)) fail('common.notAllowed');
-    const reassign = !!req.assignee;
+    const previous = req.assignee;
+    if (previous && previous.kind === ref.kind && previous.id === ref.id) fail('detail.sameAssignee');
+    // 3.4: the old contractor's secure link stops working once they are no longer assigned
+    if (req.contractor) req.revokedTokens = (req.revokedTokens || []).concat(req.contractor.token);
     req.assignee = { kind: ref.kind, id: ref.id };
     req.contractor = null;
-    record(req, { type: reassign ? 'reassign' : 'assign', by: user.id, to: req.assignee });
+    record(req, previous
+      ? { type: 'reassign', by: user.id, from: previous, to: req.assignee }
+      : { type: 'assign', by: user.id, to: req.assignee });
     if (req.status === 'submitted') {
       req.firstAssignedAt = S().now;
       setStatus(req, 'assigned', user.id);
@@ -666,7 +672,11 @@ window.FMR = window.FMR || {};
     }
 
     if (!STATUS_FROM[status].includes(req.status)) fail('common.notAllowed');
-    if (status === 'resolved') req.resolvedAt = S().now;
+    if (status === 'resolved') {
+      req.resolvedAt = S().now;
+      // R11/R12: an offline Resolved keeps the time the caretaker pressed it (used by the compliance rate)
+      req.resolvedRecordedAt = opts.offlineAt || S().now;
+    }
     setStatus(req, status, user.id, { note: text || null, offlineAt: opts.offlineAt || null });
     mailResidentsStatus(req, text || null);
     return 'applied';
@@ -704,7 +714,10 @@ window.FMR = window.FMR || {};
 
   L.contractorView = (token) => {
     const req = find.byToken(token);
-    if (!req) return { state: 'invalid' };
+    if (!req) {
+      const old = S().requests.find((r) => (r.revokedTokens || []).includes(token));
+      return old ? { state: 'reassigned', req: old } : { state: 'invalid' };
+    }
     if (req.status === 'closed') return { state: 'inactive', req };
     return { state: 'active', req, contractor: find.contractor(req.assignee.id) };
   };
@@ -746,6 +759,7 @@ window.FMR = window.FMR || {};
     if (!text) fail('my.commentRequired');
     record(req, { type: 'comment', by: user.id, text });
     req.resolvedAt = null;
+    req.resolvedRecordedAt = null;
     req.visit = null;
     if (req.contractor) req.contractor.completedAt = null;
     // BR-02: watched again with its original deadline, so R17 / R18 can fire again

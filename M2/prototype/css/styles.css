@@ -354,3 +354,15 @@ table { border-collapse: collapse; width: 100%; }
 .mail.new { border-color: var(--primary); box-shadow: 0 0 0 2px #c7dbfc; background: #fff; }
 .mail pre { white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; margin: 0.4rem 0; }
 .mail-h { font-size: 0.92rem; }
+
+/* ---------- F6: PT20 deadline dashboard ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--surface); }
+.stat-n { font-size: 1.6rem; font-weight: 700; }
+.stat-l { color: var(--muted); font-size: 0.85rem; }
+.stat.ok .stat-n { color: var(--ok); }
+.stat.warn .stat-n { color: var(--warn); }
+.stat.danger .stat-n { color: var(--danger); }
+.used { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.used-bar { width: 70px; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.used-bar span { display: block; height: 100%; background: var(--primary); }

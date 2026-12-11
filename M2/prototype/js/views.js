@@ -106,7 +106,10 @@ window.FMR = window.FMR || {};
       case 'urgency': return t('hist.urgency', { from: F.urgencyLabel(e.from), to: F.urgencyLabel(e.to), reason: e.reason });
       case 'urgencyConfirmed': return t('hist.urgencyConfirmed', { u: F.urgencyLabel(e.urgency) });
       case 'assign': return t('hist.assign', { name: F.displayName(F.find.person(e.to)) });
-      case 'reassign': return t('hist.reassign', { name: F.displayName(F.find.person(e.to)) });
+      case 'reassign': return e.from
+        ? t('hist.reassignFrom', { from: F.displayName(F.find.person(e.from)), name: F.displayName(F.find.person(e.to)) })
+        : t('hist.reassign', { name: F.displayName(F.find.person(e.to)) });
+      case 'delayReason': return t('hist.delayReason', { text: e.text });
       case 'visitProposed': return t('hist.visitProposed', { when: visitWindow(e) });
       case 'visitScheduled': return t('hist.visitScheduled', { when: visitWindow(e) });
       case 'visitConfirmed': return t('hist.visitConfirmed');
@@ -180,9 +183,9 @@ window.FMR = window.FMR || {};
   const TABS = {
     resident: ['newRequest', 'myRequests', 'privacy'],
     caretaker: ['worklist'],
-    head: ['triage', 'worklist', 'entryLog'],
+    head: ['triage', 'worklist', 'dashboard', 'entryLog'],
     office: ['accounts', 'allRequests', 'entryLog'],
-    ops: ['allRequests'],
+    ops: ['dashboard', 'allRequests'],
   };
   V.tabsFor = (user) => TABS[user.role] || [];
 
@@ -211,6 +214,7 @@ window.FMR = window.FMR || {};
       privacy: V.privacy,
       worklist: V.worklist,
       triage: V.triage,
+      dashboard: (user) => V.dashboard(user),
       entryLog: V.entryLog,
       accounts: V.accounts,
       allRequests: V.allRequests,
@@ -359,7 +363,7 @@ window.FMR = window.FMR || {};
         <button class="btn primary sm" data-action="confirmVisit" data-id="${req.id}">${h(t('my.confirmVisit'))}</button>${badge(['PT09', 'R09'])}</div>`);
     }
     if (req.status === 'resolved' && reporter) {
-      const closesAt = req.resolvedAt + R.confirmDays * DAY;
+      const closesAt = (req.resolvedRecordedAt || req.resolvedAt) + R.confirmDays * DAY;
       parts.push(`<div class="callout">${h(t('my.resolvedAsk', { when: F.fmtDate(closesAt) }))} ${badge(['PT13', 'R13'])}
         <div class="row gap">
           <button class="btn primary sm" data-action="residentConfirm" data-id="${req.id}">${h(t('my.confirmFixed'))}</button>
@@ -734,6 +738,7 @@ window.FMR = window.FMR || {};
           <section class="sub"><h3>${h(t('detail.assignTitle'))} ${badge(['PT07', 'R07'])}</h3>${assignSection(user, req)}</section>
         </div>
         ${statusSection(user, req)}
+        ${V.delaySection(user, req)}
         <section class="sub"><h3>${h(t('detail.visitTitle'))} ${badge(['PT09', 'R09'])}</h3>${visitSection(user, req)}</section>
         <section class="sub"><h3>${h(t('detail.history'))}</h3>${historyList(user, req)}</section>
       </div>`;
@@ -745,8 +750,9 @@ window.FMR = window.FMR || {};
     const view = F.logic.contractorView(token);
     const back = `<button class="btn ghost" data-action="closeRoute">${h(t('common.back'))}</button>`;
     if (view.state !== 'active') {
+      const message = { invalid: 'contractor.invalid', reassigned: 'contractor.notYours' }[view.state] || 'contractor.inactive';
       return card(t('contractor.title', { id: view.req ? view.req.id : '' }), badge(['PT07', 'R07']),
-        `<div class="flash error">${h(t(view.state === 'invalid' ? 'contractor.invalid' : 'contractor.inactive'))}</div>${back}`);
+        `<div class="flash error">${h(t(message))}</div>${back}`);
     }
     const { req, contractor } = view;
     const entry = req.entryAllowed === null ? t('detail.notApplicable') : t(req.entryAllowed ? 'common.yes' : 'common.no');
@@ -791,4 +797,6 @@ window.FMR = window.FMR || {};
       <label class="radio small"><input type="checkbox" data-action="outboxMine" ${mine ? 'checked' : ''}> ${h(t('outbox.mine'))}</label>
       <ul class="mails">${items || `<li class="muted">${h(t('outbox.empty'))}</li>`}</ul>`;
   };
+  // shared building blocks for screens defined in other files (dashboard.js)
+  V.parts = { card, badge, statusPill, urgencyPill, assigneeName };
 })(window.FMR);
