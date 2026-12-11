@@ -177,12 +177,126 @@ date, tool, team member, purpose, output, and how the output was checked and cha
   - The request numbers in the demo script were checked against the demo data, and one wrong
     number was corrected (FMR-0035 → FMR-0034).
 
-## Later entries
+## 10. M2 prototype part 1: copy to M2 and remove the report screens
 
-Add a row for every further AI use (for example, when a member changes the prototype with AI help),
-with the same fields: date, tool, member, purpose, output, and verification and changes.
+- **Date:** 2026-12-11
+- **Member:** Tarek Wael Aboelseoud
+- **Prompt:** "copy M1/prototype to M2/prototype first, remove the report screens (PT14, PT15) …
+  give me all the code snippets and where to put them exactly"
+- **Purpose:** Start the Milestone 2 prototype from the Milestone 1 one, and remove F5 with its
+  `[deleted]` requirements R14 and R15.
+- **Output:**
+  - Find/replace snippets for `js/logic.js`, `js/views.js`, `js/app.js`, `js/i18n.js`,
+    `js/seed.js` and `index.html`, which remove:
+    - the report screens PT14 and PT15
+    - the CSV export
+    - the report calculations
+    - the *Reports* tab and all report texts
+  - Separate browser storage for M2, so data saved by the M1 prototype is never loaded.
+  - The header label set to Milestone 2.
+- **Verification and changes:**
+  - The AI was given the final SRS only to read and did not change it.
+  - A test script checked that no report code or tab is left, and that all screens still render for
+    every person.
+  - The M1 behaviour still works: request numbers, R02, R03, R08 and the R10 worklist order.
 
-| Date | Tool | Member | Purpose | Output | Verification and changes |
-|---|---|---|---|---|---|
-| | | | | | |
+## 11. M2 prototype part 2: PT16 deadline display (R16)
 
+- **Date:** 2026-12-11
+- **Member:** Tarek Wael Aboelseoud
+- **Prompt:** "… then PT16 deadline display … give me all the code snippets and where to put them
+  exactly"
+- **Purpose:** Show the first-reply and resolution deadlines of every request (R16, BR-02).
+- **Output:**
+  - **`js/rules.js`:** the Approaching share (80%) and the list of active statuses (Appendix A).
+  - **`js/logic.js`:** the BR-02 deadline calculation, counted from submission:
+    - working hours (08:00–16:00, Monday to Friday) for Normal and Low
+    - continuous hours for Urgent
+    - the deadline status (Within target, Approaching, Overdue) for active requests
+  - **`js/views.js` and `css/styles.css`:** a deadline section in the request detail, both deadlines
+    on every worklist row, and a deadline status pill in the worklist and the triage table.
+  - **`js/i18n.js`:** English and German texts.
+- **Verification and changes:**
+  - **Checked with a test script against the SRS examples:**
+    - Urgent: first reply +1 h, fixed +24 h
+    - an urgency change to Low uses the Low targets
+    - Normal on Monday 09:00, changed to Urgent at 14:00 → fixed by Tuesday 09:00
+    - Normal on Friday 15:00 → first reply by Monday 15:00
+    - weekends do not count
+    - reopening keeps the original deadline
+  - Checked in the browser, with no console errors.
+
+## 12. M2 prototype part 3: PT17 approaching-deadline warning (R17)
+
+- **Date:** 2026-12-11
+- **Member:** Tarek Wael Aboelseoud
+- **Prompt:** "… PT17 warning … give me all the code snippets and where to put them exactly"
+- **Purpose:** Warn before the resolution deadline (R17).
+- **Output:**
+  - **`js/logic.js`:** a check that runs whenever the demo clock moves. At 80% of the resolution
+    time it warns the assigned caretaker, or the head caretaker for contractor jobs and unassigned
+    requests.
+  - **`js/views.js` and `js/i18n.js`:** the warning as an email in the outbox, a banner on the
+    worklist and triage screens, and an entry in the request history, in English and German.
+  - **`js/seed.js`:** two demo requests that reach Approaching after **+1 h**: FMR-0038 (caretaker
+    Ahmed Karim) and FMR-0039 (a contractor job).
+- **Verification and changes:**
+  - **Checked with a test script:**
+    - a caretaker job warns the assigned caretaker
+    - a contractor job and an unassigned request warn the head caretaker
+    - Resolved requests get no warning
+    - each warning is sent only once
+  - **Browser:** after **+1 h**, Ahmed Karim sees the warning for FMR-0038, and the head caretaker
+    sees the one for FMR-0039.
+
+## 13. M2 prototype part 4: PT18 overdue escalation notice (R18)
+
+- **Date:** 2026-12-11
+- **Member:** Tarek Wael Aboelseoud
+- **Prompt:** "… PT18 overdue notice … give me all the code snippets and where to put them exactly"
+- **Purpose:** Notify the head caretaker when an active request passes its resolution deadline
+  (R18), separately from R08.
+- **Output:**
+  - **`js/logic.js`:** the overdue check and its email to the head caretaker. A reopened request is
+    watched again with its original deadline (BR-02).
+  - **`js/views.js` and `js/i18n.js`:** a red overdue notice on the head caretaker's triage screen
+    and a history entry, in English and German.
+  - **`js/seed.js`:** FMR-0040, a demo request that is already Overdue, with the warning and notice
+    it already got.
+- **Verification and changes:**
+  - **Checked with a test script:**
+    - the R18 verification: an Urgent request not Resolved 24 h after submission becomes Overdue,
+      and the head caretaker is notified
+    - the notice is not repeated
+    - an urgency change past the new deadline makes the request Overdue at once
+    - a reopened overdue request is notified again
+  - **Browser:** the overdue notice for FMR-0040 shows from the start, and after **+1 d**, FMR-0029
+    and FMR-0037 turn Overdue.
+
+## 14. M2 prototype part 5: testing, snippets and run guide
+
+- **Date:** 2026-12-11
+- **Member:** Tarek Wael Aboelseoud
+- **Prompt:** "… write the run instructions … if there is any file that we will create give it to me
+  finished"
+- **Purpose:** Test the M2 prototype end to end, and write the run instructions and the
+  requirement-to-prototype demo script.
+- **Output:**
+  - The headless test script (30 checks, kept outside the repository).
+  - Browser test runs.
+  - `M2/prototype/README.md`:
+    - the changes since Milestone 1
+    - how to run the prototype and use the demo controls
+    - a demo script per requirement, with R14 and R15 marked as deleted, R16–R18 with steps and
+      request numbers, and R19 and R20 left for their owner
+- **Verification and changes:**
+  - **Browser flows tested,** with no console errors:
+    - the overdue notice for FMR-0040
+    - the deadline section in the request detail
+    - the +1 h warnings for FMR-0038 and FMR-0039
+    - the German texts
+    - the Milestone 2 header
+  - The request numbers in the demo script were checked against the demo data with a script.
+  - All snippets were replayed in order on a clean copy of the M1 prototype. The result matched the
+    tested code exactly, and the app worked after every commit.
+  - **Fixed after testing:** the header still said "Milestone 1".
