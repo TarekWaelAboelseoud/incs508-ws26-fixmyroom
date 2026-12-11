@@ -345,8 +345,6 @@ Six features and twenty requirement IDs. F5 and its requirements R14 and R15 wer
 - **Verification:** *Given a caretaker whose device has no internet connection, when they change a request's status to In Progress and reconnect later, then the change must appear for all users within 60 seconds. Given another user changed the same request while the caretaker was offline, when the connection returns, then the system must notify the caretaker of the newer change and must not replace it.*
 - **Prototype:** PT11.
 
-<!-- KEEP-LINE: Renad deletes this line at the very end -->
-
 ### 4.4 F4: Track and Close Requests
 
 #### 4.4.1 Description and Priority
