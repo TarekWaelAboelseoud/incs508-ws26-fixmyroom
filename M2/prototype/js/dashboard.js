@@ -102,8 +102,8 @@ window.FMR = window.FMR || {};
       const resolvedAt = L.resolvedTimeFor(req);
       return ['resolved', 'closed'].includes(req.status) && resolvedAt && resolvedAt >= since && resolvedAt <= S().now;
     });
-    // resolved within target = resolved before the resolution deadline (BR-02)
-    const met = counted.filter((req) => L.deadlineInfo(req, L.resolvedTimeFor(req)).status !== 'overdue');
+    // resolved within target = resolved by the resolution deadline (BR-02: a Resolved request is not Overdue)
+    const met = counted.filter((req) => L.resolvedTimeFor(req) <= L.deadlines(req).resolution);
     return {
       total: counted.length,
       met: met.length,
