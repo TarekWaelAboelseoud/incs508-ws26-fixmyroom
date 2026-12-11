@@ -24,7 +24,7 @@ date, tool, team member, purpose, output, and how the output was checked and cha
 | 15 | 2026-12-10 | Youssef Elkess | Check of the Milestone 2 task split | No |
 | 16 | 2026-12-11 | Youssef Elkess | M2 prototype: PT07 reassign, PT19 delay reason, PT20 dashboard, R12 offline time | No |
 | 17 | 2026-12-11 | Youssef Elkess | Test of the prototype against SRS v2.0 | No: read only, no wording |
-| 18 | 2026-12-04 to 2026-12-11 | Renad Osama | M2 SRS: edits for the new feature, the removed feature, the team leader's review comments, and the Markdown split | No: findings only |
+| 18 | 2026-12-11 | Renad Osama | M2 SRS: edits for the new feature, the removed feature, the team leader's review comments, and the Markdown split | No: findings only |
 
 ## 1. SRS review against the brief, case and template
 
