@@ -33,7 +33,11 @@ window.FMR = window.FMR || {};
     low: { first: { workingDays: 3 }, resolution: { workingDays: 20 } },
   };
 
-  F.URGENCIES = ['urgent', 'normal', 'low'];
+  // BR-02: a request is Approaching once this share of its resolution time has passed
+  F.DEADLINE = { approachingShare: 0.8 };
+
+  // Appendix A: active requests are the ones watched for deadlines (F6)
+  F.ACTIVE_STATUSES = ['submitted', 'assigned', 'scheduled', 'inprogress'];
   F.STATUSES = ['submitted', 'assigned', 'scheduled', 'inprogress', 'resolved', 'closed'];
   F.BUILDINGS = ['A', 'B', 'C'];
 

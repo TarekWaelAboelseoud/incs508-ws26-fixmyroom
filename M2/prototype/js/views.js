@@ -29,6 +29,19 @@ window.FMR = window.FMR || {};
   const statusPill = (s) => `<span class="pill st-${s}">${h(F.statusLabel(s))}</span>`;
   const urgencyPill = (u) => `<span class="pill ur-${u}">${h(F.urgencyLabel(u))}</span>`;
 
+  
+  /* ---------- F6 helpers: PT16 deadlines, PT17 / PT18 banners ---------- */
+
+  const deadlinePill = (req) => {
+    const status = F.logic.deadlineStatus(req);
+    return status ? `<span class="pill dl-${status}">${h(t(`deadline.${status}`))}</span>` : '';
+  };
+
+  const deadlineLine = (req) => {
+    const due = F.logic.deadlines(req);
+    return t('deadline.line', { first: F.fmtDate(due.firstResponse), resolution: F.fmtDate(due.resolution) });
+  };
+
   const pad = (n) => String(n).padStart(2, '0');
   V.toDateInput = (ts) => {
     const d = new Date(ts);
@@ -430,6 +443,7 @@ window.FMR = window.FMR || {};
               ${queued ? `→ ${statusPill(queued.status)} <span class="tag warn">${h(t('work.pending'))}</span>` : ''}</div>
             <div class="title">${h(F.typeLabel(req.typeId))}</div>
             <div class="muted">${h(F.locLabel(req.location))} · 👥 ${h(t('new.affectedCount', { n: req.affected.length }))} · ⏱ ${h(t('field.waiting'))} ${h(F.fmtDur(S().now - req.createdAt))}</div>
+            ${F.logic.deadlineStatus(req) ? `<div class="muted">⏳ ${h(deadlineLine(req))} ${deadlinePill(req)}</div>` : ''}
             <div class="muted">${h(t('field.resident'))}: ${contact} ${badge(['PT05', 'R05'])}</div>
             ${req.visit ? `<div class="muted">📅 ${h(req.visit.confirmed ? visitWindow(req.visit) : t('detail.awaitingResident', { when: visitWindow(req.visit) }))}</div>` : ''}
           </div>
@@ -441,7 +455,7 @@ window.FMR = window.FMR || {};
       .join('');
     return banner + card(
       t('work.title'),
-      badge(['PT10', 'R10'], ['PT11', 'R11']),
+      badge(['PT10', 'R10'], ['PT11', 'R11'], ['PT16', 'R16']),
       `<p class="muted">${h(t('work.sorted'))}</p>${rows || `<p class="muted">${h(t('work.empty'))}</p>`}`,
     );
   };
@@ -473,7 +487,7 @@ window.FMR = window.FMR || {};
           <td>${h(F.fmtDate(r.createdAt))}</td>
           <td>${h(F.typeLabel(r.typeId))}<div class="muted">${h(F.locLabel(r.location))}</div></td>
           <td>${urgencyPill(r.urgency)}${r.urgencyConfirmed ? '' : ` <span class="tag">BR-01</span>`}</td>
-          <td>${statusPill(r.status)}${r.escalatedAt && r.status === 'submitted' ? ` <span class="tag danger">${h(t('triage.escalated'))}</span>` : ''}</td>
+          <td>${statusPill(r.status)}${r.escalatedAt && r.status === 'submitted' ? ` <span class="tag danger">${h(t('triage.escalated'))}</span>` : ''} ${deadlinePill(r)}</td>
           <td>${h(assigneeName(r))}</td>
           <td class="num">${r.affected.length}</td>
           <td><button class="btn ghost sm" data-action="openDetail" data-id="${r.id}">${h(t('common.details'))}</button></td>
@@ -485,7 +499,7 @@ window.FMR = window.FMR || {};
           <th>${h(t('field.status'))}</th><th>${h(t('field.assignee'))}</th><th>${h(t('field.affected'))}</th><th></th>
         </tr></thead><tbody>${rows}</tbody></table></div>`
       : `<p class="muted">${h(t('triage.empty'))}</p>`;
-    return card(t('triage.title'), badge(['PT06', 'R06'], ['PT07', 'R07'], ['PT08', 'R08']),
+    return card(t('triage.title'), badge(['PT06', 'R06'], ['PT07', 'R07'], ['PT08', 'R08'], ['PT16', 'R16']),
       `${onCall}<div class="chips">${filters}</div>${table}`);
   };
 
@@ -646,6 +660,28 @@ window.FMR = window.FMR || {};
     if (!form) return '';
     return `<section class="sub"><h3>${h(t('detail.statusTitle'))} ${badge(['PT10', 'R10'])}</h3>${form}</section>`;
   }
+  // PT16: both deadlines and the status; also when the PT17 / PT18 notices went out
+  function deadlineSection(user, req) {
+    const due = F.logic.deadlines(req);
+    const status = F.logic.deadlineStatus(req);
+    const latest = (type) => req.history.slice().reverse().find((e) => e.type === type);
+    const warned = latest('deadlineWarning');
+    const overdue = latest('overdue');
+    const firstDone = req.firstAssignedAt
+      ? ` <span class="muted">(${h(t('deadline.doneAt', { when: F.fmtDate(req.firstAssignedAt) }))})</span>`
+      : '';
+    const statusCell = status ? deadlinePill(req) : `<span class="muted">${h(t('deadline.inactive'))}</span>`;
+    return `<section class="sub"><h3>${h(t('deadline.title'))} ${badge(['PT16', 'R16'])}</h3>
+      <table class="kv"><tbody>
+        <tr><th>${h(t('deadline.first'))}</th><td>${h(F.fmtDate(due.firstResponse))}${firstDone}</td></tr>
+        <tr><th>${h(t('deadline.resolution'))}</th><td>${h(F.fmtDate(due.resolution))}</td></tr>
+        <tr><th>${h(t('deadline.status'))}</th><td>${statusCell}</td></tr>
+      </tbody></table>
+      <p class="muted small">${h(t('deadline.basis', { when: F.fmtDate(req.createdAt), urgency: F.urgencyLabel(req.urgency) }))}</p>
+      ${warned ? `<p class="small">⏰ ${h(t('deadline.warned', { name: personName(user, req, warned.to), when: F.fmtDate(warned.at) }))} ${badge(['PT17', 'R17'])}</p>` : ''}
+      ${overdue ? `<p class="small">🚨 ${h(t('deadline.overdueSent', { when: F.fmtDate(overdue.at) }))} ${badge(['PT18', 'R18'])}</p>` : ''}
+    </section>`;
+  }
 
   V.detail = (user, req) => {
     if (!req || !F.can.see(user, req)) return '';
@@ -673,6 +709,7 @@ window.FMR = window.FMR || {};
           <tr><th>${h(t('detail.entryAnswer'))}</th><td>${h(entry)}</td></tr>
           <tr><th>${h(t('field.affected'))}</th><td>${req.affected.length}</td></tr>
         </tbody></table>
+        ${deadlineSection(user, req)}
         <div class="cols">
           <section class="sub"><h3>${h(t('detail.urgencyTitle'))} ${badge(['PT06', 'R06'])}</h3>${urgencySection(user, req)}</section>
           <section class="sub"><h3>${h(t('detail.assignTitle'))} ${badge(['PT07', 'R07'])}</h3>${assignSection(user, req)}</section>

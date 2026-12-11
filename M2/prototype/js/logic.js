@@ -57,22 +57,41 @@ window.FMR = window.FMR || {};
       const hour = d.getHours() + d.getMinutes() / 60;
       return weekday >= 1 && weekday <= 5 && hour >= R.workStartHour && hour < R.workEndHour;
     },
-    addWorkingDays(ts, days) {
-      const d = new Date(ts);
-      let left = days;
+    /*
+     * BR-02: one working day is eight working hours (08:00-16:00, Monday to
+     * Friday). Time outside working hours and at weekends does not count.
+     * Example: Friday 15:00 + 8 working hours = Monday 15:00.
+     */
+    addWorkingHours(ts, hours) {
+      let left = hours * HOUR;
+      let t = ts;
       while (left > 0) {
-        d.setDate(d.getDate() + 1);
-        if (d.getDay() !== 0 && d.getDay() !== 6) left -= 1;
+        const d = new Date(t);
+        const dayStart = new Date(t).setHours(R.workStartHour, 0, 0, 0);
+        const dayEnd = new Date(t).setHours(R.workEndHour, 0, 0, 0);
+        const weekend = d.getDay() === 0 || d.getDay() === 6;
+        if (weekend || t >= dayEnd) {
+          d.setDate(d.getDate() + 1);
+          t = d.setHours(R.workStartHour, 0, 0, 0);
+          continue;
+        }
+        if (t < dayStart) t = dayStart;
+        const step = Math.min(left, dayEnd - t);
+        t += step;
+        left -= step;
       }
-      return d.getTime();
+      return t;
     },
     addMonths(ts, months) {
       const d = new Date(ts);
       d.setMonth(d.getMonth() + months);
       return d.getTime();
     },
-    deadline(start, target) {
-      return target.hours ? start + target.hours * HOUR : util.addWorkingDays(start, target.workingDays);
+    // share < 1 gives an earlier point of the same target (BR-02 Approaching)
+    deadline(start, target, share = 1) {
+      if (target.hours) return start + target.hours * HOUR * share;
+      const workingDayHours = R.workEndHour - R.workStartHour;
+      return util.addWorkingHours(start, target.workingDays * workingDayHours * share);
     },
   };
   F.util = util;
@@ -230,6 +249,27 @@ window.FMR = window.FMR || {};
         S().sessions[u.id] = false;
       });
   }
+  /* ---------- F6: deadlines (R16) and their notifications (R17, R18) ---------- */
+
+  // R16 / BR-02: always counted from submission, so an urgency change recalculates
+  // them from the same start and a reopening keeps them
+  function deadlinesOf(req) {
+    const target = F.TARGETS[req.urgency];
+    return {
+      firstResponse: util.deadline(req.createdAt, target.first),
+      resolution: util.deadline(req.createdAt, target.resolution),
+      approaching: util.deadline(req.createdAt, target.resolution, F.DEADLINE.approachingShare),
+    };
+  }
+
+  // BR-02 deadline status; only active requests (Appendix A) have one
+  function deadlineStatusOf(req) {
+    if (!F.ACTIVE_STATUSES.includes(req.status)) return null;
+    const due = deadlinesOf(req);
+    if (S().now >= due.resolution) return 'overdue';
+    if (S().now >= due.approaching) return 'approaching';
+    return 'within';
+  }
 
   function housekeeping() {
     escalateUnassignedUrgent();
@@ -245,6 +285,8 @@ window.FMR = window.FMR || {};
   L.housekeeping = housekeeping;
   L.sendMail = sendMail;
   L.reqCtx = reqCtx;
+  L.deadlines = deadlinesOf;
+  L.deadlineStatus = deadlineStatusOf;
 
   // every user action takes one simulated minute, so history stays in order
   L.afterAction = () => {
