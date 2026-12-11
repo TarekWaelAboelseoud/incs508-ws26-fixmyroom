@@ -265,6 +265,11 @@ label.radio { flex-direction: row !important; align-items: center; gap: 0.4rem !
 .ur-normal { background: #e8f1fe; color: #174ea6; border-color: #c7dbfc; }
 .ur-low { background: #eef2f7; color: #5d6b7c; }
 
+/* F6 deadline status (BR-02) */
+.dl-within { background: var(--ok-bg); color: var(--ok); border-color: #b7e1c1; }
+.dl-approaching { background: var(--warn-bg); color: var(--warn); border-color: #f2d48a; }
+.dl-overdue { background: var(--danger); color: #fff; border-color: var(--danger); }
+
 /* ---------- tables ---------- */
 
 .table-wrap { overflow-x: auto; }
